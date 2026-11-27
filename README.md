@@ -29,4 +29,4 @@ The data-loading cell reads two CSV files from Google Drive and requires access 
 
 ## Disclaimer
 
-Project was done at the University of Groningen in 2021 without the use of generative AI.
+Project was done during my time at the University of Groningen in 2021 without the use of generative AI.
