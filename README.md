@@ -1,36 +1,53 @@
 # Identifying neutrons and photons from detector measurements
 
-A photon is a particle of light. A neutron is one of the particles found in an atomic nucleus. Both are electrically neutral, so neither leaves a direct track in a conventional tracking detector. Their interactions with detector material can still leave different patterns of energy deposits. Distinguishing those patterns helps physicists reconstruct which particles a scattering event produced. [How particle detectors work](https://home.cern/science/experiments/how-detector-works/)
+Can the energy and hit count recorded by a detector tell us which particle produced a signal? In this analysis, a k-nearest neighbors (kNN) classifier correctly identified **95.06% of test events** using those two measurements. Energy alone reached **93.76%**. Adding hit count helped recover photons that another feature pair missed, at the cost of accepting more neutrons as photons.
 
-This project asks how much of that distinction can be recovered from just two measurements per event. Using an energy measurement (`E1`) and the number of detector hits (`NrHits`), a k-nearest neighbors (kNN) classifier correctly identified **95.1% of test events**.
+A photon is a particle of light. A neutron is an electrically neutral particle found in atomic nuclei. Neither leaves a direct track in a conventional tracking detector, but their interactions with detector material can produce different patterns of deposited energy. Identifying the particle from those patterns helps physicists reconstruct what happened in a scattering event. [How particle detectors work](https://home.cern/science/experiments/how-detector-works/)
 
-Scatter plots and correlations helped narrow down which measurements to test together. The notebook then compares two ways of identifying particles. **kNN** predicts an event’s label from the labels of similar events. **K-means** groups events by similarity alone, which lets us ask whether the groups it finds correspond to neutrons and photons. [Open the analysis notebook](./Machine-Learning-Phyiscs.ipynb)
+## Data and approach
 
-## Results
+The two source CSVs contain **86,872 events** (43,512 neutrons and 43,360 photons), with 11 detector measurements and no missing measurement values. The notebook retained every second row to reduce computation. Scatter plots and correlations guided feature selection. For example, the energy measurements `E` and `E1` were strongly correlated (*r* = 0.95), which motivated testing whether a different measurement could add information to `E1`.
 
-| Detector features | kNN test accuracy (29 neighbors) | k-means cluster agreement |
+The original notebook varied the number of neighbors, plotted decision boundaries and compared kNN, which learns from labeled events, with k-means, which groups events by similarity. The single-feature baselines, standardized kNN scores and error counts below come from follow-up calculations using the same data and split. [Open the original notebook and saved plots](./Machine-Learning-Phyiscs.ipynb)
+
+## Which measurements helped?
+
+All kNN results below use 29 neighbors. Standardization puts each measurement on a common scale using the training-set mean and standard deviation.
+
+| Detector inputs | Test accuracy, original units | Test accuracy, standardized |
 | --- | ---: | ---: |
-| `E1` and `NrHits` | 95.1% | 78.6% |
-| `E1` and `Ph` | 92.0% | 81.8% |
+| Energy (`E1`) alone | 93.76% | — |
+| Hit count (`NrHits`) alone | 70.71% | — |
+| Energy + hit count | **95.06%** | **95.12%** |
+| Energy + `Ph` | 91.97% | 93.82% |
+| `Ph` + `Th` | 50.35% | — |
 
-**Feature choice mattered.** At 29 neighbors, pairing energy with hit count gave kNN a **3.1 percentage point** advantage over pairing energy with `Ph`. The notebook also varied the neighbor count. Test accuracy with hit count stayed near 95% over much of that range, while accuracy with `Ph` peaked near 93% and then declined. For k-means, the clusters formed with `E1` and `Ph` matched the known particle types more often.
+**Hit count added information beyond energy.** Combining the two gained 1.30 percentage points over energy alone in the original units. Test accuracy for this pair stayed near 95% across much of the notebook’s neighbor-count sweep. By comparison, `Ph` and `Th` together performed close to the 50.16% accuracy of always predicting the more common test class.
 
-**How to read the scores.** The analysis used every second event and a fixed, roughly 50/50 train–test split. That split also guided the choice of neighbor count, so the kNN scores describe this particular evaluation. The k-means percentages measure agreement between cluster assignments and known particle labels across all events used to fit the clusters.
+**Scale affected the choice of features.** kNN finds neighbors by distance, so the units of each input influence which events count as similar. Standardizing energy and `Ph` raised accuracy by 1.84 percentage points, bringing the pair close to energy alone. Energy and hit count changed by just 0.06 points.
 
-## Running the notebook
+## Which mistakes did kNN make?
 
-Open the notebook on GitHub to read the saved plots and outputs. To rerun it in Jupyter, install the dependencies in a Python environment and start JupyterLab from the repository folder.
+The test set contained 10,824 photons and 10,894 neutrons. The table compares the two original feature pairs before standardization.
 
-```bash
-python -m pip install jupyterlab numpy pandas matplotlib seaborn scikit-learn
-jupyter lab
-```
+| Test-set outcome | Energy + hit count | Energy + `Ph` |
+| --- | ---: | ---: |
+| Photons correctly identified | 10,168 | 9,286 |
+| Photons missed (classified as neutrons) | 656 | 1,538 |
+| Neutrons incorrectly selected as photons | 417 | 205 |
+| Neutrons correctly identified | 10,477 | 10,689 |
+| Photon recall (share of all photons recovered) | **93.94%** | 85.79% |
+| Photon precision (share of selected events that were photons) | 96.06% | **97.84%** |
 
-The data-loading cell reads two CSV files from Google Drive and requires access to both. For current Python environments, make these small updates in a working copy before running the cells in order.
+**Energy and hit count recovered 882 more photons while admitting 212 more neutrons into the photon sample.** This is the practical choice behind the accuracy numbers. Energy and hit count gave the more complete photon sample. Energy and `Ph` gave the purer sample.
 
-- Import `Image` from `IPython.display` and `StringIO` from Python’s `io` module. Remove the legacy `SettingWithCopyWarning` import and its warning filter.
-- In `Classify`, replace `train.append(test)` with `pd.concat([train, test])`.
+## Clustering and interpretation
+
+With k-means, energy and `Ph` gave **81.79% cluster agreement**, compared with **78.57%** for energy and hit count. These percentages compare cluster IDs with particle labels across all events used to fit the clusters. They depend on how the two clusters are assigned to particle types and measure a different outcome from kNN test accuracy.
+
+The notebook used one fixed split (21,717 training events and 21,718 test events, with one sampled row skipped by the split code). The same split informed feature and neighbor selection, so the reported differences describe this dataset and split. The notebook also explored a physics figure of merit. Its signal count includes misidentified neutrons, so the error analysis above uses the directly verified particle counts.
 
 ## Disclaimer
 
 Project was done during my time at the University of Groningen in 2021 without the use of generative AI.
+
