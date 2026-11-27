@@ -4,6 +4,8 @@ Can the energy and hit count recorded by a detector tell us which particle produ
 
 A photon is a particle of light. A neutron is an electrically neutral particle found in atomic nuclei. Neither leaves a direct track in a conventional tracking detector, but their interactions with detector material can produce different patterns of deposited energy. Identifying the particle from those patterns helps physicists reconstruct what happened in a scattering event. [How particle detectors work](https://home.cern/science/experiments/how-detector-works/)
 
+![Detector hit count versus energy for neutrons and photons on the original test split. Neutrons concentrate at low energy, while the photon distribution extends to higher energies.](figures/detector-signals.png)
+
 ## Data and approach
 
 The two source CSVs contain **86,872 events** (43,512 neutrons and 43,360 photons), with 11 detector measurements and no missing measurement values. The notebook retained every second row to reduce computation. Scatter plots and correlations guided feature selection. For example, the energy measurements `E` and `E1` were strongly correlated (*r* = 0.95), which motivated testing whether a different measurement could add information to `E1`.
@@ -24,6 +26,8 @@ All kNN results below use 29 neighbors. Standardization puts each measurement on
 
 **Hit count added information beyond energy.** Combining the two gained 1.30 percentage points over energy alone in the original units. Test accuracy for this pair stayed near 95% across much of the notebook’s neighbor-count sweep. By comparison, `Ph` and `Th` together performed close to the 50.16% accuracy of always predicting the more common test class.
 
+![Test accuracy across neighbor counts. At 29 neighbors, energy and hit count reach 95.06%, compared with 91.97% for energy and Ph.](figures/accuracy-by-neighbor-count.png)
+
 **Scale affected the choice of features.** kNN finds neighbors by distance, so the units of each input influence which events count as similar. Standardizing energy and `Ph` raised accuracy by 1.84 percentage points, bringing the pair close to energy alone. Energy and hit count changed by just 0.06 points.
 
 ## Which mistakes did kNN make?
@@ -38,6 +42,8 @@ The test set contained 10,824 photons and 10,894 neutrons. The table compares th
 | Neutrons correctly identified | 10,477 | 10,689 |
 | Photon recall (share of all photons recovered) | **93.94%** | 85.79% |
 | Photon precision (share of selected events that were photons) | 96.06% | **97.84%** |
+
+![Energy and hit count miss 656 photons and misclassify 417 neutrons as photons. Energy and Ph miss 1,538 photons and misclassify 205 neutrons as photons.](figures/classification-errors.png)
 
 **Energy and hit count recovered 882 more photons while admitting 212 more neutrons into the photon sample.** This is the practical choice behind the accuracy numbers. Energy and hit count gave the more complete photon sample. Energy and `Ph` gave the purer sample.
 
