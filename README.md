@@ -1,6 +1,6 @@
 # Identifying neutrons and photons from detector measurements
 
-How well can two detector measurements distinguish a neutron from a photon? This university physics project compares supervised k-nearest neighbors (kNN) with unsupervised k-means clustering. In the recorded run, kNN correctly classified **95.1%** of test events using the energy feature `E1` and the number of detector hits (`NrHits`).
+How well can two detector measurements distinguish a neutron from a photon? This physics project compares supervised k-nearest neighbors (kNN) with unsupervised k-means clustering. In the recorded run, kNN correctly classified **95.1%** of test events using the energy feature `E1` and the number of detector hits (`NrHits`).
 
 [Open the analysis notebook](./Machine-Learning-Phyiscs.ipynb) to explore the feature distributions, decision boundaries, and cluster assignments.
 
