@@ -1,8 +1,10 @@
 # Identifying neutrons and photons from detector measurements
 
-How well can two detector measurements distinguish a neutron from a photon? This physics project compares supervised k-nearest neighbors (kNN) with unsupervised k-means clustering. In the recorded run, kNN correctly classified **95.1%** of test events using the energy feature `E1` and the number of detector hits (`NrHits`).
+A photon is a particle of light. A neutron is one of the particles found in an atomic nucleus. Both are electrically neutral, so neither leaves a direct track in a conventional tracking detector. Their interactions with detector material can still leave different patterns of energy deposits. Distinguishing those patterns helps physicists reconstruct which particles a scattering event produced. [How particle detectors work](https://home.cern/science/experiments/how-detector-works/)
 
-[Open the analysis notebook](./Machine-Learning-Phyiscs.ipynb) to explore the feature distributions, decision boundaries, and cluster assignments.
+This project asks how much of that distinction can be recovered from just two measurements per event. Using an energy measurement (`E1`) and the number of detector hits (`NrHits`), a k-nearest neighbors (kNN) classifier correctly identified **95.1% of test events**.
+
+Scatter plots and correlations helped narrow down which measurements to test together. The notebook then compares two ways of identifying particles. **kNN** predicts an event’s label from the labels of similar events. **K-means** groups events by similarity alone, which lets us ask whether the groups it finds correspond to neutrons and photons. [Open the analysis notebook](./Machine-Learning-Phyiscs.ipynb)
 
 ## Results
 
@@ -11,7 +13,9 @@ How well can two detector measurements distinguish a neutron from a photon? This
 | `E1` and `NrHits` | 95.1% | 78.6% |
 | `E1` and `Ph` | 92.0% | 81.8% |
 
-Pairing `E1` with hit count improved kNN test accuracy by **3.1 percentage points** compared with pairing it with `Ph`. The analysis used every second event and a fixed, roughly 50/50 train–test split. The same split guided the choice of neighbor count, so these figures describe performance on that split. The k-means column measures agreement between cluster IDs and particle labels across all events used to fit the clusters.
+**Feature choice mattered.** At 29 neighbors, pairing energy with hit count gave kNN a **3.1 percentage point** advantage over pairing energy with `Ph`. The notebook also varied the neighbor count. Test accuracy with hit count stayed near 95% over much of that range, while accuracy with `Ph` peaked near 93% and then declined. For k-means, the clusters formed with `E1` and `Ph` matched the known particle types more often.
+
+**How to read the scores.** The analysis used every second event and a fixed, roughly 50/50 train–test split. That split also guided the choice of neighbor count, so the kNN scores describe this particular evaluation. The k-means percentages measure agreement between cluster assignments and known particle labels across all events used to fit the clusters.
 
 ## Running the notebook
 
